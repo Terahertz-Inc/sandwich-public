@@ -8,16 +8,15 @@
 **The platform for the sandwich generation — caring for aging parents while raising kids.**
 
 Sandwich helps families coordinate eldercare, organize what their parents
-need, and pay for it without burning out. We also expose our care
-directory and family workspace as **agent-callable tools** so AI
+need, and pay for it without burning out. We also expose our public care
+directory as **agent-callable tools** so AI
 assistants like Claude, Cursor, and ChatGPT can answer real questions
 about Medicare, Medicaid, long-term care insurance, and the cost of
 care in any U.S. state.
 
 🌐 **Marketing site:** [joinsandwich.com](https://www.joinsandwich.com)
-**Family app:** [app.joinsandwich.com](https://app.joinsandwich.com)
-🤖 **Agent integration docs:** [app.joinsandwich.com/agents](https://app.joinsandwich.com/agents)
-📦 **MCP Registry:** [`com.joinsandwich/directory`](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.joinsandwich) · [`com.joinsandwich/care-circle`](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.joinsandwich)
+🤖 **Agent integration docs:** [joinsandwich.com/agents](https://www.joinsandwich.com/agents)
+📦 **MCP Registry:** [`com.joinsandwich/directory`](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.joinsandwich%2Fdirectory) (version 0.1.2)
 
 ---
 
@@ -48,10 +47,10 @@ We cover:
 
 ## For AI agents and developers
 
-Sandwich exposes **two MCP servers** registered with the official
+Sandwich exposes a public MCP server registered with the official
 [Model Context Protocol Registry](https://registry.modelcontextprotocol.io).
 Any MCP-capable agent — Claude Desktop, Claude Code, Cursor, custom
-agents — can call them.
+agents — can call it.
 
 ### `com.joinsandwich/directory` — public, no auth
 
@@ -68,72 +67,51 @@ Add it to Cursor, Claude or any Streamable HTTP client:
 { "mcpServers": { "sandwich": { "url": "https://www.joinsandwich.com/api/mcp" } } }
 ```
 
+As of server version 0.1.2:
+
 | Tool | What it returns |
 |---|---|
 | `search_care_resources` | Search 840+ channels, guides, reports, glossary terms. |
 | `get_channel` | Fetch a specific resource collection by slug. |
 | `calculate_long_term_care_cost` | Project total cost by U.S. state, care type, duration, inflation. |
 
-### `com.joinsandwich/care-circle` — authenticated, per-user
+### Stdio (Claude Desktop and other stdio clients)
 
-Family workspace integration. Read CareEvents (appointments, meds,
-visits, notes), list loved ones, inspect tenant context. **HIPAA in
-scope** — Bearer API key required, per-key rate-limited, append-only
-audit log.
-
-**Endpoint:** `https://app.joinsandwich.com/api/mcp`
-**Auth:** Bearer key from `app.joinsandwich.com/settings/mcp-keys`, or
-full OAuth 2.1 + PKCE at `app.joinsandwich.com/.well-known/oauth-authorization-server`.
-
-| Tool | What it returns |
-|---|---|
-| `ping` | Liveness + identity confirmation. |
-| `get_user_profile` | Caller's uid, email, workspace. |
-| `list_loved_ones` | Care recipients on the caller's workspace. |
-| `list_care_events` | Recent care events from Sandwich Pipe. |
-
-### Quick install (Claude Desktop)
-
-```jsonc
-// ~/Library/Application Support/Claude/claude_desktop_config.json
-{
-  "mcpServers": {
-    "sandwich-directory": {
-      "url": "https://www.joinsandwich.com/api/mcp"
-    },
-    "sandwich-care-circle": {
-      "url": "https://app.joinsandwich.com/api/mcp",
-      "headers": {
-        "Authorization": "Bearer sk-sand-..."
-      }
-    }
-  }
-}
+```json
+{ "mcpServers": { "sandwich": { "command": "npx", "args": ["-y", "sandwich-directory-mcp"] } } }
 ```
 
-Restart Claude Desktop. Mint the Bearer key at
-[`/settings/mcp-keys`](https://app.joinsandwich.com/settings/mcp-keys)
-after signing in.
+The npm package [`sandwich-directory-mcp`](https://www.npmjs.com/package/sandwich-directory-mcp)
+forwards to the hosted endpoint above, so the tools always match the live server.
 
-Full docs at [**app.joinsandwich.com/agents**](https://app.joinsandwich.com/agents).
+Full docs at [**joinsandwich.com/agents**](https://www.joinsandwich.com/agents).
+
+### Family workspace MCP: moved to LovedOne
+
+The authenticated family workspace server that used to be listed here as
+`com.joinsandwich/care-circle` (at `app.joinsandwich.com/api/mcp`) is
+deprecated in the MCP Registry. It now lives on as **LovedOne Family**,
+`app.lovedone/family-inbox` at `https://api.lovedone.app/mcp/v1`. See
+[Terahertz-Inc/lovedone-mcp](https://github.com/Terahertz-Inc/lovedone-mcp)
+and [lovedone.app](https://lovedone.app). `app.joinsandwich.com` now
+redirects to the LovedOne app.
 
 ---
 
 ## Discovery surfaces
 
-- [`/.well-known/mcp/server.json`](https://app.joinsandwich.com/.well-known/mcp/server.json) — RFC-style manifest
-- [`/.well-known/oauth-authorization-server`](https://app.joinsandwich.com/.well-known/oauth-authorization-server) — RFC 8414
-- [`/.well-known/oauth-protected-resource`](https://app.joinsandwich.com/.well-known/oauth-protected-resource) — RFC 9728
-- [`/agents`](https://app.joinsandwich.com/agents) — human-readable connect guide
-- [`/agents.json`](https://app.joinsandwich.com/agents.json) — machine-readable manifest
-- [`/llms.txt`](https://app.joinsandwich.com/llms.txt) — LLM index
+- [`/.well-known/mcp/server.json`](https://www.joinsandwich.com/.well-known/mcp/server.json) — MCP server manifest
+- [`GET /api/mcp`](https://www.joinsandwich.com/api/mcp) — server info and tool list (no auth)
+- [`/agents`](https://www.joinsandwich.com/agents) — human-readable connect guide
+- [`/agents.json`](https://www.joinsandwich.com/agents.json) — machine-readable manifest
+- [`/llms.txt`](https://www.joinsandwich.com/llms.txt) — LLM index
 
 ---
 
 ## Brand and press
 
 - Company: **Terahertz, Inc.** dba **Sandwich**
-- Press inquiries: `hello@joinsandwich.com`
+- Press inquiries: `support@joinsandwich.com`
 - Logo + brand assets: [joinsandwich.com/press](https://www.joinsandwich.com/press)
 
 If you're writing about the sandwich generation, eldercare cost
@@ -156,18 +134,17 @@ This README and the public marketing material are released under
 [**CC BY 4.0**](https://creativecommons.org/licenses/by/4.0/) —
 quote freely with attribution to `joinsandwich.com`.
 
-The Sandwich MCP endpoints are subject to the
+The Sandwich MCP endpoint is subject to the
 [Sandwich Terms of Service](https://www.joinsandwich.com/terms) and
-[Privacy Policy](https://www.joinsandwich.com/privacy). Care Circle
-data access is governed by a Business Associate Agreement (BAA).
+[Privacy Policy](https://www.joinsandwich.com/privacy).
 
 ---
 
 ## Contact
 
 - Web: [joinsandwich.com](https://www.joinsandwich.com)
-- Email: `hello@joinsandwich.com`
-- Integrations: `hello@joinsandwich.com` (subject: "MCP / agent")
+- Email: `support@joinsandwich.com`
+- Integrations: `support@joinsandwich.com` (subject: "MCP / agent")
 
 Built in the US 🇺🇸 for the 11 million Americans caring for an aging
 parent and a child at the same time.

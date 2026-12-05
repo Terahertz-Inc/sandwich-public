@@ -7,8 +7,18 @@
     "url": "https://github.com/Terahertz-Inc/sandwich-public",
     "source": "github"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "websiteUrl": "https://www.joinsandwich.com/agents",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "sandwich-directory-mcp",
+      "version": "0.1.2",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
   "remotes": [
     {
       "type": "streamable-http",
